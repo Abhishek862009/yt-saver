@@ -35,7 +35,7 @@ if LOCAL_MODE and not _is_local:
 
 app = Flask(__name__, static_folder=None)
 app.config.update(
-    MAX_CONTENT_LENGTH=64 * 1024,  # room for a playlist batch request
+    MAX_CONTENT_LENGTH=1024 * 1024,  # room for a playlist batch request (up to 500 videos with long titles)
 )
 
 
@@ -479,7 +479,7 @@ def start():
 
 
 # ---------------- Playlists ----------------
-PL_MAX = 100  # max videos per playlist (protects the phone's storage and time)
+PL_MAX = 500  # max videos per playlist (protects the phone's storage and time)
 VID_RE = re.compile(r"[A-Za-z0-9_-]{11}")
 LIST_RE = re.compile(r"[A-Za-z0-9_-]{10,64}")
 _pl_cache, _pl_lock = {}, threading.Lock()
