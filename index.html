@@ -190,7 +190,7 @@
   function select(value) {
     selected = value;
     document.querySelectorAll(".rung").forEach((el) => el.setAttribute("aria-checked", el.dataset.value === String(value)));
-    $("hint").hidden = !(value !== "audio" && Number(value) > 1080);
+    $("hint").hidden = !(value !== "audio" && value !== "mp3" && Number(value) > 1080);
   }
 
   function rung(value, label, small, size, pct, cls = "") {
@@ -227,6 +227,8 @@
       d.qualities.forEach((q) => { expected[q.height] = q.size;
         ladder.appendChild(rung(q.height, q.height + "p", tag(q.height), q.size, Math.max(8, q.height / top * 100))); });
       expected.audio = d.audio_size;
+      expected.mp3 = d.mp3_size;
+      ladder.appendChild(rung("mp3", "Audio", "MP3", d.mp3_size, 0, "audio"));
       ladder.appendChild(rung("audio", "Audio", "M4A", d.audio_size, 0, "audio"));
 
       select(d.qualities.length ? d.qualities[0].height : "audio");
@@ -281,7 +283,7 @@
         const eta = s.eta != null ? fmtTime(s.eta) + " left" : "";
         setProgress("Downloading " + Math.round(s.percent) + "%", s.percent, [sp, eta].filter(Boolean).join(" · "));
       } else if (s.state === "merging") {
-        setProgress("Finishing up…", 99.5, "Joining video and audio");
+        setProgress("Finishing up…", 99.5, selected === "mp3" ? "Converting to MP3" : "Joining video and audio");
       } else if (s.state === "done") {
         polling = false; $("prog").className = "prog done"; $("cancel").hidden = true;
         setProgress("Ready", 100, s.filename);
@@ -303,7 +305,7 @@
 
   /* ---------- playlists ---------- */
   const PL_QUALITIES = [["2160", "Best (up to 4K)"], ["1440", "1440p"], ["1080", "1080p"], ["720", "720p"],
-    ["480", "480p"], ["360", "360p"], ["240", "240p"], ["144", "144p"], ["audio", "Audio only (M4A)"]];
+    ["480", "480p"], ["360", "360p"], ["240", "240p"], ["144", "144p"], ["mp3", "Audio only (MP3)"], ["audio", "Audio only (M4A)"]];
   let plVideos = [], batchId = null, bpolling = false, saved = new Set(), saveQueue = [], draining = false;
 
   function qSelect(cls, value) {

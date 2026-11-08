@@ -332,6 +332,7 @@ def info():
             for h, s in sorted(sizes.items(), reverse=True)  # highest first
         ],
         audio_size=audio_size,
+        mp3_size=int((d.get("duration") or 0) * int(MP3_KBPS) * 1000 / 8),
     )
     with _info_lock:
         if len(_info_cache) > 50:
@@ -344,6 +345,9 @@ def info():
 JOBS, JOBS_LOCK = {}, threading.Lock()
 _slots = threading.BoundedSemaphore(2)
 JOB_TTL = 30 * 60
+
+
+MP3_KBPS = "192"  # MP3 bitrate (kbps); 128 = smaller, 320 = max
 
 
 def video_format(h):
@@ -397,7 +401,10 @@ def run_job(job, release_slot=True):
         "progress_hooks": [hook],
         "postprocessor_hooks": [pp_hook],
     }
-    if job["quality"] == "audio":
+    if job["quality"] == "mp3":
+        extra["format"] = "bestaudio/best"
+        extra["postprocessors"] = [{"key": "FFmpegExtractAudio", "preferredcodec": "mp3", "preferredquality": MP3_KBPS}]
+    elif job["quality"] == "audio":
         extra["format"] = "bestaudio[ext=m4a]/bestaudio"  # no conversion = fast
     else:
         extra["format"] = video_format(int(job["quality"]))
@@ -431,7 +438,7 @@ def run_job(job, release_slot=True):
 
 
 def valid_quality(q):
-    return q == "audio" or (q.isdigit() and 100 <= int(q) <= MAX_HEIGHT)
+    return q in ("audio", "mp3") or (q.isdigit() and 100 <= int(q) <= MAX_HEIGHT)
 
 
 def make_job(url, quality, expected=0, ip=""):
